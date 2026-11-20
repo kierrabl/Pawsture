@@ -1,0 +1,16 @@
+
+# Video and image processing
+opencv-python>=4.10.0
+
+# Numerical arrays and image feature extraction (HOG)
+numpy>=1.26.0
+scikit-image>=0.24.0
+
+# SVM training, train/test splitting, and evaluation metrics
+scikit-learn>=1.5.0
+
+# Confusion matrix and result visualizations
+matplotlib>=3.8.0
+
+# Saving and loading the trained classifier
+joblib>=1.4.0
