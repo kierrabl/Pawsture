@@ -11,7 +11,7 @@ from sklearn.metrics import (
 
 def evaluate_classifier(svm_classifier, testing_features, testing_labels):
     '''
-    Evaluates the trained SVM classifier using testing data.
+    Function to evaluate the trained SVM classifier using testing data.
 
     Args:
     - svm_classifier: Trained SVM classifier.
@@ -34,7 +34,7 @@ def evaluate_classifier(svm_classifier, testing_features, testing_labels):
 
 def create_confusion_matrix(svm_classifier, testing_features, testing_labels):
     '''
-    Creates a confusion matrix to compare the SVM classifier's
+    Function to create a confusion matrix to compare the SVM classifier's
     predicted posture labels with the correct posture labels.
 
     Args:
@@ -57,7 +57,7 @@ def create_confusion_matrix(svm_classifier, testing_features, testing_labels):
 
 def analyze_misclassifications(testing_labels, posture_predictions):
     '''
-    Identifies incorrectly classified cat postures.
+    Function to identify incorrectly classified cat postures.
 
     Args:
     - testing_labels: Correct posture labels.
