@@ -1,4 +1,3 @@
-
 '''Functions for extracting HOG features from images.'''
 
 from skimage.feature import hog
@@ -6,7 +5,7 @@ from skimage.feature import hog
 
 def extract_hog_features(image, pixels_per_cell=(8, 8)):
     '''
-    Extract Histogram of Oriented Gradients (HOG) features.
+    Function to extract Histogram of Oriented Gradients (HOG) features.
 
     Args:
     - image: Preprocessed grayscale image.
@@ -15,7 +14,6 @@ def extract_hog_features(image, pixels_per_cell=(8, 8)):
     Returns:
     - A numerical feature vector describing the image.
     '''
-
     if image is None:
         raise ValueError("Invalid image provided for HOG extraction.")
 
