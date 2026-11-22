@@ -26,7 +26,7 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
     - features: HOG feature vectors for each image.
     - posture_labels: Corresponding posture labels.
     '''
-    dataset_directory = Path(dataset_director)
+    dataset_directory = Path(dataset_directory)
 
     if not dataset_directory.is_dir():
         raise ValueError(f"Dataset directory {dataset_directory} not found")
@@ -35,7 +35,7 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
     posture_labels = []
     posture_folders = []
 
-    for folder in dataset_dir.iterdir():
+    for folder in dataset_directory.iterdir():
         if folder.is_dir():
             posture_folders.append(folder)
 
