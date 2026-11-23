@@ -6,6 +6,7 @@ from pathlib import Path
 from src.classifier import train_classifier
 from src.evaluate import evaluate_classifier, create_confusion_matrix
 from src.predict import predict_posture
+from src.video_analysis import analyze_video, save_video_report
 
 import sys
 
@@ -13,8 +14,21 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
-MODEL_PATH = "models/cat_posture_svm.joblib"
-DATASET_PATH = "data"
+PROJECT_DIRECTORY = Path(__file__).resolve().parent
+MODEL_PATH = PROJECT_DIRECTORY / "models/cat_posture_svm.joblib"
+DATASET_PATH = PROJECT_DIRECTORY / "data"
+
+
+def normalize_input_path(raw_path):
+    '''Function to remove surrounding quotes and expand Windows or user-relative paths.
+
+    Args:
+    - raw_path: The raw input path string.
+
+    Returns:
+    - A Path object with the normalized path.
+    '''
+    return Path(raw_path.strip().strip('"').strip("'")).expanduser()
 
 def main():
 
@@ -56,7 +70,7 @@ def main():
                 print("Model not found. Please select option 1 to train the classifier first.")
                 continue
 
-            image_path = input("Please enter path to image: ").strip()
+            image_path = normalize_input_path(input("Please enter path to image: "))
 
             if not Path(image_path).is_file():
                 print("Image not found.")
@@ -69,7 +83,45 @@ def main():
             print("\nPredicted pawsture:", prediction)
 
         elif choice == "3":
-            pass
+            if not MODEL_PATH.is_file():
+                print("Model not found. Please select option 1 to train the classifier first.")
+                continue
+
+            video_path = normalize_input_path(input("Please enter path to video: "))
+
+            if not video_path.is_file():
+                print("Video not found.")
+                continue
+
+            frame_interval_input = input(
+                "Analyze every Nth frame (press Enter for 30): "
+            ).strip()
+
+            if frame_interval_input:
+                try:
+                    frame_interval = int(frame_interval_input)
+                except ValueError:
+                    print("Invalid frame interval. Please enter a whole number.")
+                    continue
+            else:
+                frame_interval = 30
+
+            report_path_input = input(
+                "Report path (press Enter for reports/video_posture_analysis.txt): "
+            ).strip()
+
+            if report_path_input:
+                report_path = normalize_input_path(report_path_input)
+            else:
+                report_path = PROJECT_DIRECTORY / "reports/video_posture_analysis.txt"
+
+            try:
+                analysis_results = analyze_video(video_path, model_path=str(MODEL_PATH), frame_interval=frame_interval)
+
+                saved_report_path = save_video_report(analysis_results,report_path)
+                print(f"\nReport saved to: {saved_report_path}")
+            except (FileNotFoundError, OSError, ValueError) as error:
+                print(f"Video analysis failed: {error}")
         elif choice == "4":
             print("\nExiting Pawsture.")
             break
