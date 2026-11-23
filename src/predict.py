@@ -8,23 +8,19 @@ from src.preprocessing import preprocess_image
 from src.features import extract_hog_features
 
 
-def predict_posture(image_path, model_path="models/cat_posture_svm.joblib"):
+def predict_posture(image_path, model_bundle):
     '''
     Function to predict a cat's posture from an image.
 
     Args:
     - image_path: Path to the image.
-    - model_path: Path to the saved SVM model.
+    - model_bundle: Loaded SVM model.
 
     Returns:
     - The predicted posture label.
     '''
-
-    model_bundle = joblib.load(model_path)
-
     model = model_bundle["model"]
     pixels_per_cell = model_bundle["pixels_per_cell"]
-    training_features = model_bundle["training_features"]
 
     image = cv2.imread(str(image_path))
 
