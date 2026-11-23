@@ -7,6 +7,11 @@ from src.classifier import train_classifier
 from src.evaluate import evaluate_classifier, create_confusion_matrix
 from src.predict import predict_posture
 
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 
 MODEL_PATH = "models/cat_posture_svm.joblib"
 DATASET_PATH = "data"
