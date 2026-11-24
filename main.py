@@ -1,6 +1,8 @@
 '''Command-line user interface for Pawsture'''
 
+import sys
 import joblib
+
 from pathlib import Path
 
 from src.classifier import train_classifier
@@ -8,11 +10,8 @@ from src.evaluate import evaluate_classifier, create_confusion_matrix
 from src.predict import predict_posture
 from src.video_analysis import analyze_video, save_video_report
 
-import sys
-
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
-
 
 PROJECT_DIRECTORY = Path(__file__).resolve().parent
 MODEL_PATH = PROJECT_DIRECTORY / "models/cat_posture_svm.joblib"
@@ -20,7 +19,8 @@ DATASET_PATH = PROJECT_DIRECTORY / "data"
 
 
 def normalize_input_path(raw_path):
-    '''Function to remove surrounding quotes and expand Windows or user-relative paths.
+    '''
+    Function to remove surrounding quotes and expand Windows or user-relative paths.
 
     Args:
     - raw_path: The raw input path string.
@@ -29,6 +29,161 @@ def normalize_input_path(raw_path):
     - A Path object with the normalized path.
     '''
     return Path(raw_path.strip().strip('"').strip("'")).expanduser()
+
+
+def handle_training_menu():
+    '''
+    Function to handle the menu for training the posture classifier.
+    '''
+    pixels_per_cell = input("\nHOG Pixels Per Cell (8, 16, 32, Default: 8): ").strip()
+
+    if not pixels_per_cell:
+        pixels_per_cell = "8"
+
+    if pixels_per_cell not in ["8", "16", "32"]:
+        print("Invalid HOG cell size.")
+        return
+
+    pixels_per_cell = int(pixels_per_cell)
+
+    print("\nSelect SVM Kernel:")
+    print("1 » Linear")
+    print("2 » RBF")
+    print("3 » Polynomial")
+    print("4 » Sigmoid")
+
+    kernel_choice = input("\nSelection (Default: 1): ").strip()
+
+    if not kernel_choice:
+        kernel_choice = "1"
+
+    kernels = {
+        "1": "linear",
+        "2": "rbf",
+        "3": "poly",
+        "4": "sigmoid"
+    }
+
+    if kernel_choice not in kernels:
+        print("Invalid kernel selection.")
+        return
+
+    svm_kernel = kernels[kernel_choice]
+
+    model, testing_features, testing_labels = train_classifier(
+        DATASET_PATH,
+        pixels_per_cell=(pixels_per_cell, pixels_per_cell),
+        kernel=svm_kernel
+    )
+
+    evaluate_classifier(
+        model,
+        testing_features,
+        testing_labels
+    )
+
+    create_confusion_matrix(
+        model,
+        testing_features,
+        testing_labels
+    )
+
+
+def handle_predict_posture_menu():
+    '''
+    Function to handle the menu for predicting the posture of a cat from an image.
+    '''
+    if not Path(MODEL_PATH).is_file():
+        print("Model not found. Please select option 1 to train the classifier first.")
+        return
+
+    model_bundle = joblib.load(MODEL_PATH)
+
+    while True:
+
+        image_path_input = input("\nImage Path (Enter to Return): ").strip()
+
+        if not image_path_input:
+            return
+
+        image_path = normalize_input_path(image_path_input)
+
+        if not image_path.is_file():
+            print("Image not found.")
+            continue
+
+        try:
+            prediction = predict_posture(image_path, model_bundle)
+            print("\nPredicted pawsture:", prediction)
+        except (FileNotFoundError, OSError, ValueError) as error:
+            print(f"Image prediction failed: {error}")
+            continue
+
+        another = input("\nPredict Another Image? (Y/N): ").strip().lower()
+
+        if another != "y":
+            break
+
+
+def handle_video_analysis_menu():
+    '''
+    Function to handle the menu for analyzing the postures of a cat from a video.
+    '''
+    if not MODEL_PATH.is_file():
+        print("Model not found. Please select option 1 to train the classifier first.")
+        return
+
+    video_path_input = input("\nVideo Path (Enter to Return): ").strip()
+
+    if not video_path_input:
+        return
+
+    video_path = normalize_input_path(video_path_input)
+
+    if not video_path.is_file():
+        print("Video not found.")
+        return
+
+    frame_interval = input("\nAnalyze Every Nth Frame (Default: 30): ").strip()
+
+    frame_interval = input("\nAnalyze Every Nth Frame (Default: 30): ").strip()
+
+    if not frame_interval:
+        frame_interval = "30"
+
+    try:
+        frame_interval = int(frame_interval)
+    except ValueError:
+        print("Invalid frame interval.")
+        return
+
+    if frame_interval <= 0:
+        print("Invalid frame interval.")
+        return
+
+    report_path_input = input("\nReport Path (Default: reports/video_posture_analysis.txt): ").strip()
+
+    if report_path_input:
+        report_path = normalize_input_path(report_path_input)
+    else:
+        report_path = PROJECT_DIRECTORY / "reports/video_posture_analysis.txt"
+
+    try:
+        analysis_results = analyze_video(
+            video_path,
+            model_path=str(MODEL_PATH),
+            frame_interval=frame_interval
+        )
+
+        saved_report_path = save_video_report(
+            analysis_results,
+            report_path
+        )
+
+        print(f"\nReport saved to: {saved_report_path}")
+    except (FileNotFoundError, OSError, ValueError) as error:
+        print(f"Video analysis failed: {error}")
+
 
 def main():
 
@@ -44,91 +199,26 @@ def main():
         print("3 » 🎥 Analyze Cat Postures From Video")
         print("4 » 🚪 Exit")
 
-        choice = input("Please Enter Your Selection: ").strip()
+        choice = input("\nPlease Enter Your Selection: ").strip()
 
         if choice == "1":
 
-            model, testing_features, testing_labels = train_classifier(
-                DATASET_PATH,
-                pixels_per_cell=(16, 16)
-            )
-
-            evaluate_classifier(
-                model,
-                testing_features,
-                testing_labels
-            )
-
-            create_confusion_matrix(
-                model,
-                testing_features,
-                testing_labels
-            )
+            handle_training_menu()
 
         elif choice == "2":
-            if not Path(MODEL_PATH).is_file():
-                print("Model not found. Please select option 1 to train the classifier first.")
-                continue
 
-            image_path = normalize_input_path(input("Please enter path to image: "))
-
-            if not Path(image_path).is_file():
-                print("Image not found.")
-                continue
-
-            model_bundle = joblib.load(MODEL_PATH)
-
-            prediction = predict_posture(image_path, model_bundle)
-
-            print("\nPredicted pawsture:", prediction)
+            handle_predict_posture_menu()
 
         elif choice == "3":
-            if not MODEL_PATH.is_file():
-                print("Model not found. Please select option 1 to train the classifier first.")
-                continue
 
-            video_path = normalize_input_path(input("Please enter path to video: "))
+            handle_video_analysis_menu()
 
-            if not video_path.is_file():
-                print("Video not found.")
-                continue
-
-            frame_interval_input = input(
-                "Analyze every Nth frame (press Enter for 30): "
-            ).strip()
-
-            if frame_interval_input:
-                try:
-                    frame_interval = int(frame_interval_input)
-                except ValueError:
-                    print("Invalid frame interval. Please enter a whole number.")
-                    continue
-            else:
-                frame_interval = 30
-
-            report_path_input = input(
-                "Report path (press Enter for reports/video_posture_analysis.txt): "
-            ).strip()
-
-            if report_path_input:
-                report_path = normalize_input_path(report_path_input)
-            else:
-                report_path = PROJECT_DIRECTORY / "reports/video_posture_analysis.txt"
-
-            try:
-                analysis_results = analyze_video(video_path, model_path=str(MODEL_PATH), frame_interval=frame_interval)
-
-                saved_report_path = save_video_report(analysis_results,report_path)
-                print(f"\nReport saved to: {saved_report_path}")
-            except (FileNotFoundError, OSError, ValueError) as error:
-                print(f"Video analysis failed: {error}")
         elif choice == "4":
             print("\nExiting Pawsture.")
             break
 
         else:
             print("Invalid choice. Please enter 1, 2, 3, or 4.")
-
 
 
 if __name__ == "__main__":
