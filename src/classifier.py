@@ -31,6 +31,9 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
     if not dataset_directory.is_dir():
         raise ValueError(f"Dataset directory {dataset_directory} not found")
 
+    image_load_log_path = Path(__file__).resolve().parent.parent / "reports" / "image_load.log"
+    image_load_log_path.parent.mkdir(parents=True, exist_ok=True)
+
     features = []
     posture_labels = []
     posture_folders = []
@@ -41,38 +44,43 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
 
     posture_folders.sort()
 
-    for folder in posture_folders:
+    with image_load_log_path.open("a", encoding="utf-8") as image_load_log:
+        for folder in posture_folders:
 
-        posture = folder.name
+            posture = folder.name
 
-        image_files = []
+            image_files = []
 
-        for file in folder.iterdir():
-            if file.suffix == ".jpg":
-                image_files.append(file)
+            for file in folder.iterdir():
+                if file.suffix == ".jpg":
+                    image_files.append(file)
 
-        image_files.sort()
+            image_files.sort()
 
-        loaded_image_count = 0
+            loaded_image_count = 0
 
-        for image_path in image_files:
+            for image_path in image_files:
 
-            image = cv2.imread(str(image_path))
+                image = cv2.imread(str(image_path))
 
-            if image is None:
-                print(f"Could not read {image_path}")
-                continue
+                if image is None:
+                    image_load_log.write(f"Could not read {image_path} (category: {posture})\n")
+                    image_load_log.flush()
+                    continue
 
-            processed_image = preprocess_image(image)
+                processed_image = preprocess_image(image)
 
-            image_features = extract_hog_features(processed_image, pixels_per_cell)
+                image_features = extract_hog_features(processed_image, pixels_per_cell)
 
-            features.append(image_features)
-            posture_labels.append(posture)
+                features.append(image_features)
+                posture_labels.append(posture)
 
-            loaded_image_count += 1
+                loaded_image_count += 1
+                image_load_log.write(f"Loaded {image_path} (category: {posture})\n")
+                image_load_log.flush()
 
-        print(f"Loaded {loaded_image_count} images from {posture}")
+            image_load_log.write(f"Loaded {loaded_image_count} images from {posture}\n")
+            image_load_log.flush()
 
     if not features:
         raise ValueError("No valid training images were loaded.")
@@ -93,18 +101,12 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
     - model: Trained SVM classification pipeline.
     - testing_features: Features reserved for testing.
     - testing_labels: Actual labels reserved for testing.
+    - training_image_count: Number of images used to train the model.
     '''
 
     features, posture_labels = load_dataset(dataset_directory, pixels_per_cell)
 
-    print("\nTotal images loaded:", len(features))
-
     unique_postures, posture_counts = np.unique(posture_labels, return_counts=True)
-
-    print("\nImages per posture:")
-
-    for posture, count in zip(unique_postures, posture_counts):
-        print(f"{posture}: {count}")
 
     (
         training_features,
@@ -119,10 +121,6 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
         stratify=posture_labels
     )
 
-    print("\nDataset split:")
-    print("Training images:", len(training_features))
-    print("Testing images:", len(testing_features))
-
     model = make_pipeline(
         StandardScaler(),
         SVC(
@@ -132,8 +130,6 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
     )
 
     model.fit(training_features, training_labels)
-
-    print("\nSVM training completed!")
 
     model_path = Path(model_path)
     model_path.parent.mkdir(parents=True, exist_ok=True)
@@ -147,4 +143,4 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
     joblib.dump(model_bundle, model_path)
     print(f"Model saved to: {model_path}")
 
-    return model, testing_features, testing_labels
+    return model, testing_features, testing_labels, len(training_features)

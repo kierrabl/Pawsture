@@ -4,7 +4,7 @@ import joblib
 from pathlib import Path
 
 from src.classifier import train_classifier
-from src.evaluate import evaluate_classifier, create_confusion_matrix
+from src.evaluate import (evaluate_classifier, create_confusion_matrix, save_training_report)
 from src.predict import predict_posture
 from src.video_analysis import analyze_video, save_video_report
 
@@ -30,7 +30,18 @@ def normalize_input_path(raw_path):
     '''
     return Path(raw_path.strip().strip('"').strip("'")).expanduser()
 
+def clear_reports():
+    '''
+    Function to clear generated reports from the previous program run.
+    '''
+    report_paths = [PROJECT_DIRECTORY / "reports" / "image_load.log", PROJECT_DIRECTORY / "reports" / "training_report.txt", PROJECT_DIRECTORY / "reports" / "video_posture_analysis.txt",]
+
+    for report_path in report_paths:
+        if report_path.is_file() and report_path.stat().st_size > 0:
+            report_path.write_text("", encoding="utf-8")
+
 def main():
+    clear_reports()
 
     while True:
 
@@ -48,16 +59,20 @@ def main():
 
         if choice == "1":
 
-            model, testing_features, testing_labels = train_classifier(
+            print("Training in progress...", flush=True)
+
+            (
+                model, testing_features, testing_labels, training_image_count
+            ) = train_classifier(
                 DATASET_PATH,
                 pixels_per_cell=(16, 16)
             )
 
-            evaluate_classifier(
-                model,
-                testing_features,
-                testing_labels
-            )
+            posture_predictions = evaluate_classifier(model, testing_features, testing_labels)
+
+            report_path = PROJECT_DIRECTORY / "reports/training_report.txt"
+            saved_report_path = save_training_report(training_image_count, testing_labels, posture_predictions, report_path)
+            print(f"\nTraining report saved to: {saved_report_path}")
 
             create_confusion_matrix(
                 model,
