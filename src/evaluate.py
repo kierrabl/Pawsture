@@ -24,17 +24,10 @@ def evaluate_classifier(svm_classifier, testing_features, testing_labels):
     - The predicted posture labels.
     '''
     posture_predictions = svm_classifier.predict(testing_features)
-
-    accuracy = accuracy_score(testing_labels, posture_predictions)
-    print("Classification accuracy:", accuracy)
-
-    print("\nClassification report:")
-    print(classification_report(testing_labels, posture_predictions, zero_division=0))
-
     return posture_predictions
 
 
-def save_training_report(training_image_count, testing_labels, posture_predictions, report_path):
+def save_training_report(training_image_count, testing_labels, posture_predictions, report_path, pixels_per_cell=(8, 8), svm_kernel="linear"):
     '''
     Function to save the classifier's test metrics and dataset split to a report.
 
@@ -43,6 +36,8 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
     - testing_labels: Correct posture labels for the test images.
     - posture_predictions: Posture labels predicted for the test images.
     - report_path: Destination path for the report. Parent directories are created automatically when needed.
+    - pixels_per_cell: HOG cell dimensions used to extract image features.
+    - svm_kernel: SVM kernel used to train the classifier.
 
     Returns:
     - The path to the saved text report as a string.
@@ -70,6 +65,8 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
             f"Training images: {training_image_count}",
             f"Test images: {len(testing_labels)}",
             f"Total images: {total_image_count}",
+            f"HOG pixels per cell: {pixels_per_cell[0]} x {pixels_per_cell[1]}",
+            f"SVM kernel: {svm_kernel}",
             f"Accuracy: {accuracy:.4f} ({accuracy:.2%})",
             "",
             "CLASSIFICATION REPORT",
@@ -86,7 +83,7 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
     return str(report_path.resolve())
 
 
-def create_confusion_matrix(svm_classifier, testing_features, testing_labels):
+def create_confusion_matrix(svm_classifier, testing_features, testing_labels, report_path="reports/confusion_matrix.png"):
     '''
     Function to create a confusion matrix to compare the SVM classifier's
     predicted posture labels with the correct posture labels.
@@ -95,12 +92,31 @@ def create_confusion_matrix(svm_classifier, testing_features, testing_labels):
     - svm_classifier: Trained SVM classifier.
     - testing_features: HOG features from the test images.
     - testing_labels: Correct posture labels for the test images.
-    '''
-    ConfusionMatrixDisplay.from_estimator(svm_classifier, testing_features, testing_labels, cmap='Purples', xticks_rotation=45)
+    - report_path: Destination path for the saved confusion-matrix image.
 
-    plt.title("Cat Posture Classification Confusion Matrix")
-    plt.tight_layout()
-    plt.show()
+    Returns:
+    - The path to the saved confusion-matrix image.
+    '''
+    report_path = Path(report_path).expanduser()
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    figure, axes = plt.subplots()
+    try:
+        ConfusionMatrixDisplay.from_estimator(
+            svm_classifier,
+            testing_features,
+            testing_labels,
+            cmap="Purples",
+            xticks_rotation=45,
+            ax=axes
+        )
+        axes.set_title("Cat Posture Classification Confusion Matrix")
+        figure.tight_layout()
+        figure.savefig(report_path)
+    finally:
+        plt.close(figure)
+
+    return str(report_path.resolve())
 
 
 def analyze_misclassifications(testing_labels, posture_predictions):

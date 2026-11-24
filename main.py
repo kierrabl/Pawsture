@@ -40,6 +40,10 @@ def clear_reports():
         if report_path.is_file() and report_path.stat().st_size > 0:
             report_path.write_text("", encoding="utf-8")
 
+    confusion_matrix_path = PROJECT_DIRECTORY / "reports" / "confusion_matrix.png"
+    if confusion_matrix_path.is_file():
+        confusion_matrix_path.unlink()
+
 def handle_training_menu():
     '''
     Function to handle the menu for training the posture classifier.
@@ -79,23 +83,28 @@ def handle_training_menu():
 
     svm_kernel = kernels[kernel_choice]
 
-    model, testing_features, testing_labels = train_classifier(
+    print("Training in progress...", flush=True)
+
+    model, testing_features, testing_labels, training_image_count = train_classifier(
         DATASET_PATH,
         pixels_per_cell=(pixels_per_cell, pixels_per_cell),
         kernel=svm_kernel
     )
 
-    evaluate_classifier(
-        model,
-        testing_features,
-        testing_labels
-    )
+    posture_predictions = evaluate_classifier(model, testing_features, testing_labels)
 
-    create_confusion_matrix(
-        model,
-        testing_features,
-        testing_labels
+    report_path = PROJECT_DIRECTORY / "reports" / "training_report.txt"
+    saved_report_path = save_training_report(
+        training_image_count,
+        testing_labels,
+        posture_predictions,
+        report_path,
+        pixels_per_cell=(pixels_per_cell, pixels_per_cell),
+        svm_kernel=svm_kernel
     )
+    print(f"\nTraining report saved to: {saved_report_path}")
+
+    create_confusion_matrix(model, testing_features, testing_labels, PROJECT_DIRECTORY / "reports" / "confusion_matrix.png")
 
 
 def handle_predict_posture_menu():
@@ -213,26 +222,6 @@ def main():
 
         if choice == "1":
 
-            print("Training in progress...", flush=True)
-
-            (
-                model, testing_features, testing_labels, training_image_count
-            ) = train_classifier(
-                DATASET_PATH,
-                pixels_per_cell=(16, 16)
-            )
-
-            posture_predictions = evaluate_classifier(model, testing_features, testing_labels)
-
-            report_path = PROJECT_DIRECTORY / "reports/training_report.txt"
-            saved_report_path = save_training_report(training_image_count, testing_labels, posture_predictions, report_path)
-            print(f"\nTraining report saved to: {saved_report_path}")
-
-            create_confusion_matrix(
-                model,
-                testing_features,
-                testing_labels
-            )
             handle_training_menu()
 
         elif choice == "2":

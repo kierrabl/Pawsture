@@ -141,6 +141,5 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
     }
 
     joblib.dump(model_bundle, model_path)
-    print(f"Model saved to: {model_path}")
 
     return model, testing_features, testing_labels, len(training_features)
