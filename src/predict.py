@@ -29,10 +29,7 @@ def predict_posture(image_path, model_bundle):
 
     processed_image = preprocess_image(image)
 
-    image_features = extract_hog_features(
-        processed_image,
-        pixels_per_cell
-    )
+    image_features = extract_hog_features(processed_image, pixels_per_cell)
 
     prediction = model.predict([image_features])[0]
 

@@ -164,8 +164,6 @@ def handle_video_analysis_menu():
 
     frame_interval = input("\nAnalyze Every Nth Frame (Default: 30): ").strip()
 
-    frame_interval = input("\nAnalyze Every Nth Frame (Default: 30): ").strip()
-
     if not frame_interval:
         frame_interval = "30"
 

@@ -101,7 +101,7 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
     - model: Trained SVM classification pipeline.
     - testing_features: Features reserved for testing.
     - testing_labels: Actual labels reserved for testing.
-    - training_image_count: Number of images used to train the model.
+    - len(training_features): Number of images used to train the model.
     '''
 
     features, posture_labels = load_dataset(dataset_directory, pixels_per_cell)
@@ -121,13 +121,7 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
         stratify=posture_labels
     )
 
-    model = make_pipeline(
-        StandardScaler(),
-        SVC(
-            kernel=kernel,
-            class_weight="balanced"
-        )
-    )
+    model = make_pipeline(StandardScaler(), SVC(kernel=kernel, class_weight="balanced"))
 
     model.fit(training_features, training_labels)
 
@@ -136,8 +130,7 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
 
     model_bundle = {
         "model": model,
-        "pixels_per_cell": pixels_per_cell,
-        "classes": unique_postures.tolist()
+        "pixels_per_cell": pixels_per_cell,"classes": unique_postures.tolist()
     }
 
     joblib.dump(model_bundle, model_path)
