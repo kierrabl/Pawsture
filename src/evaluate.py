@@ -59,16 +59,16 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
             "CAT POSTURE CLASSIFIER TRAINING REPORT",
             "=" * 72,
             "",
-            "Evaluation results for the held-out test data.",
+            "Evaluation Results:",
             (
-                f"Train/test split: {training_percentage:.1f}% / "
+                f"Train/Test Split: {training_percentage:.1f}% / "
                 f"{testing_percentage:.1f}%"
             ),
-            f"Training images: {training_image_count}",
-            f"Test images: {len(testing_labels)}",
-            f"Total images: {total_image_count}",
-            f"HOG pixels per cell: {pixels_per_cell[0]} x {pixels_per_cell[1]}",
-            f"SVM kernel: {svm_kernel}",
+            f"Training Images: {training_image_count}",
+            f"Test Images: {len(testing_labels)}",
+            f"Total Images: {total_image_count}",
+            f"HOG Pixels Per Cell: {pixels_per_cell[0]} x {pixels_per_cell[1]}",
+            f"SVM Kernel: {svm_kernel}",
             f"Accuracy: {accuracy:.4f} ({accuracy:.2%})",
             "",
             "CLASSIFICATION REPORT",
