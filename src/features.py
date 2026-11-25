@@ -1,4 +1,4 @@
-'''Functions for extracting HOG features from images.'''
+'''Function for extracting HOG features from images.'''
 
 from skimage.feature import hog
 

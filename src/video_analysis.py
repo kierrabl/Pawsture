@@ -19,10 +19,8 @@ def analyze_video(video_path, model_path="models/cat_posture_svm.joblib", frame_
     - frame_interval: Analyze every Nth frame, starting with the first frame.
 
     Returns:
-    - A list of dictionaries containing the frame number, timestamp in the video, and predicted posture for each analyzed frame.
-
-    Raises:
-    - FileNotFoundError: If the video or trained model file cannot be found.
+    - A list of dictionaries containing the frame number, timestamp in the video
+      and predicted posture for each analyzed frame.
     '''
     video_path = Path(video_path).expanduser()
     model_path = Path(model_path).expanduser()

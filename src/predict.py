@@ -1,4 +1,4 @@
-'''Functions for predicting feline postures from images.'''
+'''Function for predicting feline postures from images.'''
 
 import cv2
 import joblib

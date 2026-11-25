@@ -27,7 +27,9 @@ def evaluate_classifier(svm_classifier, testing_features, testing_labels):
     return posture_predictions
 
 
-def save_training_report(training_image_count, testing_labels, posture_predictions, report_path, pixels_per_cell=(8, 8), svm_kernel="linear"):
+def save_training_report(training_image_count, testing_labels, posture_predictions, 
+                            report_path, pixels_per_cell=(8, 8), svm_kernel="linear"
+                        ):
     '''
     Function to save the classifier's test metrics and dataset split to a report.
 
@@ -35,7 +37,7 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
     - training_image_count: Number of images used to train the model.
     - testing_labels: Correct posture labels for the test images.
     - posture_predictions: Posture labels predicted for the test images.
-    - report_path: Destination path for the report. Parent directories are created automatically when needed.
+    - report_path: Destination path for the report.
     - pixels_per_cell: HOG cell dimensions used to extract image features.
     - svm_kernel: SVM kernel used to train the classifier.
 
@@ -83,7 +85,9 @@ def save_training_report(training_image_count, testing_labels, posture_predictio
     return str(report_path.resolve())
 
 
-def create_confusion_matrix(svm_classifier, testing_features, testing_labels, report_path="reports/confusion_matrix.png"):
+def create_confusion_matrix(svm_classifier, testing_features,
+                                testing_labels, report_path="reports/confusion_matrix.png"
+                            ):
     '''
     Function to create a confusion matrix to compare the SVM classifier's
     predicted posture labels with the correct posture labels.

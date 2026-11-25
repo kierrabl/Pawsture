@@ -76,6 +76,7 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
                 posture_labels.append(posture)
 
                 loaded_image_count += 1
+
                 image_load_log.write(f"Loaded {image_path} (category: {posture})\n")
                 image_load_log.flush()
 
@@ -88,7 +89,9 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
     return np.asarray(features), np.asarray(posture_labels)
 
 
-def train_classifier(dataset_directory, model_path="models/cat_posture_svm.joblib", pixels_per_cell=(8, 8), kernel="linear"):
+def train_classifier(dataset_directory, model_path="models/cat_posture_svm.joblib",
+                        pixels_per_cell=(8, 8), kernel="linear"
+                    ):
     '''
     Function to train an SVM classifier using HOG features.
 
@@ -130,7 +133,8 @@ def train_classifier(dataset_directory, model_path="models/cat_posture_svm.jobli
 
     model_bundle = {
         "model": model,
-        "pixels_per_cell": pixels_per_cell,"classes": unique_postures.tolist()
+        "pixels_per_cell": pixels_per_cell,
+        "classes": unique_postures.tolist()
     }
 
     joblib.dump(model_bundle, model_path)

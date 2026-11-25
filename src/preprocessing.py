@@ -45,7 +45,7 @@ def extract_frames(video_path, output_folder, frame_interval=30):
     video_capture.release()
 
     return image_saved_count
-        
+
 
 def preprocess_image(image):
     '''
