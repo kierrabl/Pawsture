@@ -83,6 +83,8 @@ def handle_training_menu():
 
     svm_kernel = kernels[kernel_choice]
 
+    clear_reports()
+
     print("Training in progress...", flush=True)
 
     model, testing_features, testing_labels, training_image_count = train_classifier(
