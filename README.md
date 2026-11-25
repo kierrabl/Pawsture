@@ -32,6 +32,10 @@ Training images (found on https://www.pexels.com/) are loaded from `.jpg` files 
 The included dataset has five posture categories: `curled_up`, `loafing`,
 `lying`, `sitting`, and `standing`.
 
+In addition to the training dataset, five unseen photos and five unseen videos
+were used for testing, with one photo and one video representing each category.
+These samples were kept separate from model training and manually used to test.
+
 Images are converted to grayscale, resized proportionally to 128 × 128 pixels,
 and padded where needed. HOG extraction uses nine orientations, 2 × 2 cells per
 block, and L2-Hys normalization. Training uses a stratified 80/20 train/test
