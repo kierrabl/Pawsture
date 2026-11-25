@@ -1,3 +1,4 @@
+# Verified with Python 3.9 and 3.11.9; pip requirements do not enforce Python versions.
 
 # Video and image processing
 opencv-python>=4.10.0,<5.0.0

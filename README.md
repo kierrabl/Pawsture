@@ -17,9 +17,11 @@ features and a Support Vector Machine (SVM).
 - Analyze every Nth frame of a video and summarize its posture predictions.
 - Save training metrics, confusion matrix, image loading details, and/or video analysis.
 
-## Requirements and setup 
+## Requirements and setup
 
-Use Python 3.9 or newer, then install the project dependencies:
+Use Python 3.9 or newer, but below Python 4.0. The project has been verified
+with Python 3.9 and 3.11.9. Other versions may work, but compatibility is not
+guaranteed. Install the project dependencies with:
 
 ```powershell
 python -m pip install -r requirements.txt
