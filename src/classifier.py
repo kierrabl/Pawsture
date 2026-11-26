@@ -89,7 +89,7 @@ def load_dataset(dataset_directory, pixels_per_cell=(8, 8)):
 
 
 def train_classifier(dataset_directory, model_path="models/cat_posture_svm.joblib",
-                      pixels_per_cell=(8, 8), kernel="linear"
+                        pixels_per_cell=(8, 8), kernel="linear"
                     ):
     '''
     Function to train an SVM classifier using HOG features.

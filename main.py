@@ -8,7 +8,7 @@ from pathlib import Path
 from src.classifier import train_classifier
 from src.evaluate import (evaluate_classifier, create_confusion_matrix, save_training_report)
 from src.predict import predict_posture
-from src.video_analysis import analyze_video, save_video_report
+from src.video_analysis import analyze_video, open_video_capture, save_video_report
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -121,7 +121,9 @@ def handle_predict_posture_menu():
 
     while True:
 
-        image_path_input = input("\nImage Path (Enter to Return): ").strip()
+        image_path_input = input(
+            "\nImage Path (e.g., C:\\Users\\YourName\\Pictures\\cat.jpg; Enter to Return): "
+        ).strip()
 
         if not image_path_input:
             return
@@ -153,7 +155,9 @@ def handle_video_analysis_menu():
         print("Model not found. Please select option 1 to train the classifier first.")
         return
 
-    video_path_input = input("\nVideo Path (Enter to Return): ").strip()
+    video_path_input = input(
+        "\nVideo Path (e.g., C:\\Users\\YourName\\Videos\\cat.mp4; Enter to Return): "
+    ).strip()
 
     if not video_path_input:
         return
@@ -162,6 +166,13 @@ def handle_video_analysis_menu():
 
     if not video_path.is_file():
         print("Video not found.")
+        return
+
+    try:
+        video_capture = open_video_capture(video_path)
+        video_capture.release()
+    except (OSError, ValueError) as error:
+        print(f"Video analysis failed: {error}")
         return
 
     frame_interval = input("\nAnalyze Every Nth Frame (Default: 30): ").strip()
@@ -187,6 +198,9 @@ def handle_video_analysis_menu():
         report_path = PROJECT_DIRECTORY / "reports/video_posture_analysis.txt"
 
     try:
+        if report_path.is_file():
+            report_path.write_text("", encoding="utf-8")
+
         analysis_results = analyze_video(
             video_path,
             model_path=str(MODEL_PATH),

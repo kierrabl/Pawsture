@@ -10,6 +10,27 @@ from src.preprocessing import preprocess_image
 from src.features import extract_hog_features
 
 
+def open_video_capture(video_path):
+    '''Open a video file, raising an error if OpenCV cannot read it.
+    
+    Args:
+    - video_path: Path to the input video. The video can be stored outside the project
+    
+    Returns:
+    - An OpenCV VideoCapture object for the video.
+    '''
+    video_capture = cv2.VideoCapture(str(video_path))
+
+    if not video_capture.isOpened():
+        video_capture.release()
+        raise ValueError(
+            f"Could not open video file: {video_path}. "
+            "Use a supported video format (e.g., MP4) and try again."
+        )
+
+    return video_capture
+
+
 def analyze_video(video_path, model_path="models/cat_posture_svm.joblib", frame_interval=30,):
     '''Analyze sampled video frames and predict the cat posture in each frame.
 
@@ -35,11 +56,7 @@ def analyze_video(video_path, model_path="models/cat_posture_svm.joblib", frame_
     svm_classifier = model_bundle["model"]
     pixels_per_cell = model_bundle.get("pixels_per_cell", (8, 8))
 
-    video_capture = cv2.VideoCapture(str(video_path))
-
-    if not video_capture.isOpened():
-        video_capture.release()
-        return []
+    video_capture = open_video_capture(video_path)
 
     fps = video_capture.get(cv2.CAP_PROP_FPS)
     frame_analysis = []
